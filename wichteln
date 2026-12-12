@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Wichteln" />
+  <title>Geheimes Wichteln</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --primary: #166534;
+      --primary-hover: #14532d;
+      --accent: #b91c1c;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --whatsapp: #25d366;
+      --whatsapp-dark: #1ebe5d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header .icon {
+      font-size: 42px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 16px; /* Verhindert Auto-Zoom auf dem iPhone */
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      background: #fafafa;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    button {
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.06s, background 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 16px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-add {
+      background: var(--text);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      margin-top: 14px;
+      font-size: 1.02rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #f3f4f6;
+      color: var(--text);
+      margin-top: 12px;
+    }
+
+    .error-msg {
+      color: var(--accent);
+      font-size: 0.85rem;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+
+    .optional-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .optional-fields input {
+      height: 42px;
+      font-size: 15px;
+    }
+
+    .name-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .name-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 500;
+    }
+
+    .remove-btn {
+      background: transparent;
+      color: var(--muted);
+      height: 32px;
+      width: 32px;
+      padding: 0;
+      font-size: 1.2rem;
+      border-radius: 8px;
+    }
+
+    .remove-btn:hover {
+      background: #fee2e2;
+      color: var(--accent);
+    }
+
+    .counter {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* Ergebnis-Links für den Organisator */
+    .share-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .share-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fafafa;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .share-card.sent {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .share-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .giver-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .status-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .share-card.sent .status-badge {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .share-actions {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-wa {
+      background: var(--whatsapp);
+      color: #ffffff;
+      height: 42px;
+      font-size: 0.9rem;
+    }
+
+    .btn-wa:hover {
+      background: var(--whatsapp-dark);
+    }
+
+    .btn-copy {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      height: 42px;
+      font-size: 0.9rem;
+    }
+
+    /* Aufdeck-Ansicht für Freunde */
+    .reveal-box {
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #166534, #14532d);
+      color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 8px 20px rgba(22, 101, 52, 0.22);
+      transition: transform 0.15s;
+    }
+
+    .reveal-box:active {
+      transform: scale(0.98);
+    }
+
+    .reveal-box.revealed {
+      background: #fffbeb;
+      color: var(--text);
+      border: 2px dashed #f59e0b;
+      box-shadow: none;
+    }
+
+    .reveal-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .reveal-target {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 6px 0;
+      word-break: break-word;
+    }
+
+    .meta-pill {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 1. EINGABE-ANSICHT -->
+    <section id="setupView">
+      <div class="header">
+        <div class="icon">🎁</div>
+        <h1>Wichtel-Links erstellen</h1>
+        <p class="subtitle">Namen eintippen, mit <strong>Enter</strong> bestätigen und jedem seinen geheimen WhatsApp-Link schicken. Du siehst kein Ergebnis.</p>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="nameInput" placeholder="Name eingeben (z. B. Lisa)…" autocomplete="off" />
+        <button type="button" class="btn-add" id="addBtn">Hinzufügen</button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+
+      <ul class="name-list" id="nameList"></ul>
+      <div class="counter" id="counterText">Noch mindestens 3 Personen hinzufügen</div>
+
+      <div class="optional-fields">
+        <input type="text" id="eventInput" placeholder="Anlass (optional)" />
+        <input type="text" id="budgetInput" placeholder="Budget (z. B. 20 €)" />
+      </div>
+
+      <button type="button" class="btn-primary" id="drawBtn" disabled>
+        🎲 Auslosen &amp; Links erzeugen
+      </button>
+    </section>
+
+    <!-- 2. WHATSAPP-LINK-VERTEILER (GEHEIM FÜR ORGANISATOR) -->
+    <section id="linksView" class="hidden">
+      <div class="header">
+        <div class="icon">🔒</div>
+        <h1>Auslosung fertig!</h1>
+        <p class="subtitle">Schicke jeder Person ihren eigenen Link. Die gezogenen Namen sind verschlüsselt, damit du nicht gespoilert wirst.</p>
+      </div>
+
+      <div class="share-list" id="shareList"></div>
+
+      <button type="button" class="btn-secondary" id="resetBtn">
+        Neue Runde starten
+      </button>
+    </section>
+
+    <!-- 3. AUFDECK-ANSICHT FÜR FREUNDE (WENN EIN LINK GEÖFFNET WIRD) -->
+    <section id="revealView" class="hidden">
+      <div class="header">
+        <div class="icon">🎄</div>
+        <h1 id="greetingTitle">Hallo!</h1>
+        <p class="subtitle" id="eventSubtitle">Dein persönliches Wichtel-Los liegt bereit.</p>
+        <div id="budgetPill" class="meta-pill hidden"></div>
+      </div>
+
+      <div class="reveal-box" id="revealBox" role="button" tabindex="0">
+        <div id="lockedContent">
+          <div style="font-size: 2rem; margin-bottom: 8px;">👆</div>
+          <div style="font-weight: 700; font-size: 1.1rem;">Tippe hier, um dein Los aufzudecken</div>
+          <div style="font-size: 0.85rem; opacity: 0.85; margin-top: 4px;">Achte darauf, dass niemand mitliest</div>
+        </div>
+        <div id="unlockedContent" class="hidden">
+          <div class="reveal-label">Du beschenkst:</div>
+          <div class="reveal-target" id="targetName"></div>
+          <div style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">Tippen, um den Namen wieder zu verdecken</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-secondary" id="ownRoundBtn" style="margin-top: 24px;">
+        Eigene Wichtel-Runde erstellen
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const participants = [];
+
+    const setupView = document.getElementById("setupView");
+    const linksView = document.getElementById("linksView");
+    const revealView = document.getElementById("revealView");
+
+    const nameInput = document.getElementById("nameInput");
+    const addBtn = document.getElementById("addBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const nameList = document.getElementById("nameList");
+    const counterText = document.getElementById("counterText");
+    const drawBtn = document.getElementById("drawBtn");
+    const shareList = document.getElementById("shareList");
+
+    // Kryptografisch starke Zufallszahl [0, max)
+    function secureRandomInt(max) {
+      const array = new Uint32Array(1);
+      const limit = Math.floor(0xffffffff / max) * max;
+      let val;
+      do {
+        crypto.getRandomValues(array);
+        val = array[0];
+      } while (val >= limit);
+      return val % max;
+    }
+
+    // Sattolo-Algorithmus: Erzeugt garantiert einen geschlossenen Zyklus ohne Selbstziehung
+    function sattoloShuffle(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i); // strikt < i
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // UTF-8 + Zufalls-Salt XOR + URL-sicheres Base64 (damit WhatsApp-Links nie abbrechen und unlesbar bleiben)
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      const salt = crypto.getRandomValues(new Uint8Array(4));
+      const combined = new Uint8Array(salt.length + bytes.length);
+      combined.set(salt, 0);
+      for (let i = 0; i < bytes.length; i++) {
+        combined[salt.length + i] = bytes[i] ^ salt[i % 4];
+      }
+      let bin = "";
+      combined.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(hash) {
+      const clean = hash.replace(/^#/, "");
+      let b64 = clean.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const raw = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+      const salt = raw.slice(0, 4);
+      const bytes = new Uint8Array(raw.length - 4);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = raw[i + 4] ^ salt[i % 4];
+      }
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
+    function renderParticipants() {
+      nameList.innerHTML = "";
+      participants.forEach((name, index) => {
+        const li = document.createElement("li");
+        li.className = "name-item";
+
+        const span = document.createElement("span");
+        span.textContent = `${index + 1}. ${name}`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "remove-btn";
+        delBtn.textContent = "×";
+        delBtn.title = "Entfernen";
+        delBtn.addEventListener("click", () => {
+          participants.splice(index, 1);
+          renderParticipants();
+        });
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        nameList.appendChild(li);
+      });
+
+      const count = participants.length;
+      if (count < 3) {
+        drawBtn.disabled = true;
+        const missing = 3 - count;
+        counterText.textContent =
+          count === 0
+            ? "Noch mindestens 3 Personen hinzufügen"
+            : `Noch ${missing} ${missing === 1 ? "Person" : "Personen"} für eine geheime Auslosung nötig`;
+      } else {
+        drawBtn.disabled = false;
+        counterText.textContent = `${count} Teilnehmer bereit`;
+      }
+    }
+
+    function addParticipant() {
+      const raw = nameInput.value.trim();
+      errorMsg.textContent = "";
+
+      if (!raw) {
+        nameInput.focus();
+        return;
+      }
+
+      const exists = participants.some((p) => p.toLowerCase() === raw.toLowerCase());
+      if (exists) {
+        errorMsg.textContent = "Dieser Name steht schon auf der Liste.";
+        nameInput.focus();
+        return;
+      }
+
+      participants.push(raw);
+      nameInput.value = "";
+      renderParticipants();
+      nameInput.focus();
+    }
+
+    addBtn.addEventListener("click", addParticipant);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addParticipant();
+      }
+    });
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+    }
+
+    drawBtn.addEventListener("click", () => {
+      if (participants.length < 3) return;
+
+      const targets = sattoloShuffle(participants);
+      const baseUrl = window.location.href.split("#")[0];
+      const eventTitle = document.getElementById("eventInput").value.trim();
+      const budget = document.getElementById("budgetInput").value.trim();
+
+      shareList.innerHTML = "";
+
+      participants.forEach((giver, i) => {
+        const token = encodePayload({
+          g: giver,
+          t: targets[i],
+          e: eventTitle,
+          b: budget
+        });
+        const secretUrl = `${baseUrl}#${token}`;
+        const message = `Hallo ${giver}! 🎁 Hier ist dein geheimer Wichtel-Link. Tippe drauf, um zu sehen, wen du beschenkst:\n${secretUrl}`;
+
+        const card = document.createElement("div");
+        card.className = "share-card";
+
+        const top = document.createElement("div");
+        top.className = "share-card-top";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "giver-name";
+        nameEl.textContent = `Für ${giver}`;
+
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.textContent = "Offen";
+
+        top.appendChild(nameEl);
+        top.appendChild(badge);
+
+        const actions = document.createElement("div");
+        actions.className = "share-actions";
+
+        const waBtn = document.createElement("button");
+        waBtn.type = "button";
+        waBtn.className = "btn-wa";
+        waBtn.textContent = "WhatsApp senden";
+        waBtn.addEventListener("click", () => {
+          card.classList.add("sent");
+          badge.textContent = "Gesendet ✓";
+          const waLink = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+          window.open(waLink, "_blank", "noopener");
+        });
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-copy";
+        copyBtn.textContent = "Link kopieren";
+        copyBtn.addEventListener("click", async () => {
+          await copyText(message);
+          card.classList.add("sent");
+          badge.textContent = "Kopiert ✓";
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = "Kopiert!";
+          setTimeout(() => (copyBtn.textContent = orig), 1500);
+        });
+
+        actions.appendChild(waBtn);
+        actions.appendChild(copyBtn);
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        shareList.appendChild(card);
+      });
+
+      setupView.classList.add("hidden");
+      linksView.classList.remove("hidden");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      linksView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+    });
+
+    document.getElementById("ownRoundBtn").addEventListener("click", () => {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      revealView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+    });
+
+    // Prüfen, ob die Seite über einen persönlichen Wichtel-Link geöffnet wurde
+    function checkIncomingLink() {
+      const hash = window.location.hash;
+      if (!hash || hash.length < 2) return;
+
+      try {
+        const data = decodePayload(hash);
+        if (!data || !data.g || !data.t) return;
+
+        setupView.classList.add("hidden");
+        linksView.classList.add("hidden");
+        revealView.classList.remove("hidden");
+
+        document.getElementById("greetingTitle").textContent = `Hallo ${data.g}!`;
+        if (data.e) {
+          document.getElementById("eventSubtitle").textContent = `Wichtel-Los für: ${data.e}`;
+        }
+
+        const budgetPill = document.getElementById("budgetPill");
+        if (data.b) {
+          budgetPill.textContent = `💰 Budget: ${data.b}`;
+          budgetPill.classList.remove("hidden");
+        } else {
+          budgetPill.classList.add("hidden");
+        }
+
+        document.getElementById("targetName").textContent = `${data.t} 🎁`;
+
+        const revealBox = document.getElementById("revealBox");
+        const lockedContent = document.getElementById("lockedContent");
+        const unlockedContent = document.getElementById("unlockedContent");
+
+        let isRevealed = false;
+        revealBox.onclick = () => {
+          isRevealed = !isRevealed;
+          revealBox.classList.toggle("revealed", isRevealed);
+          lockedContent.classList.toggle("hidden", isRevealed);
+          unlockedContent.classList.toggle("hidden", !isRevealed);
+        };
+      } catch (err) {
+        // Ungültiger Hash -> normale Startseite anzeigen
+      }
+    }
+
+    window.addEventListener("hashchange", checkIncomingLink);
+    checkIncomingLink();
+  </script>
+</body>
+</html>
